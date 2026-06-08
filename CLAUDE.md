@@ -6,10 +6,10 @@
 
 ```bash
 pip install -r requirements.txt
-python app.py
+python app.py -p "新海诚画风的校园风景"
 ```
 
-终端交互运行，不启动 HTTP 服务。
+一次性命令行工具，运行完自动退出，不占用终端。
 
 ## 项目概述
 
@@ -18,7 +18,7 @@ python app.py
 ## 目录结构
 
 ```
-app.py              # CLI 入口 — 交互引导：API Key → prompt → 尺寸 → 保存路径
+app.py              # CLI 入口 — argparse 命令行参数，一次性运行
 config.py           # 配置 — API Key、模型参数、支持的图片尺寸
 agnes_client.py     # 核心 API 调用 — file_to_data_uri(), generate_image()
 requirements.txt    # 依赖：requests、python-dotenv、Pillow
@@ -31,7 +31,25 @@ requirements.txt    # 依赖：requests、python-dotenv、Pillow
 - `response_format` 必须嵌套在 `extra_body` 中，不能放在请求体顶层
 - 图片统一转为 JPEG 保存（quality=95）
 - 支持尺寸：`1024x768`（横屏，默认）、`1024x1024`（方形）、`768x1024`（竖屏）
-- `save_dir` 在单次运行时记住，后续生成自动复用
+- `save_dir` 默认为 `output/`，可通过 `-d` 参数指定
+
+## CLI 用法
+
+```bash
+# 文生图
+python app.py -p "新海诚画风的校园风景"
+
+# 图生图
+python app.py -p "改成赛博朋克风格" -m img2img -i photo.jpg
+
+# 多图合成
+python app.py -p "合成两张图" -m multi-image -i a.png b.png
+
+# 指定尺寸和保存目录
+python app.py -p "风景画" -s 768x1024 -d ./my_output
+```
+
+参数：`-p` prompt（必填）、`-m` 模式、`-s` 尺寸、`-i` 参考图片、`-d` 保存目录
 
 ## Agent 调用图片生成
 
